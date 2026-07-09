@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sesión 7 — Estrategias de marketing online</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream:#F5F0E8; --white:#FDFCF9; --terracotta:#B5552A; --terracotta-light:#D4724A;
+  --ochre:#C49A3C; --moss:#5C7A4E; --slate:#3D5468; --slate-light:#6B8A9E;
+  --ink:#1E1A16; --ink-soft:#3D3530; --mid:#8A7E74; --border:#DDD5C8;
+  --serif:'Playfair Display', Georgia, serif; --sans:'Source Sans 3', system-ui, sans-serif;
+}
+html, body { height:100%; background:var(--ink); font-family:var(--sans); overflow:hidden; }
+.deck { width:100%; height:100vh; position:relative; }
+.slide { position:absolute; inset:0; display:none; flex-direction:column; background:var(--cream); overflow:hidden; }
+.slide.active { display:flex; }
+.progress-bar { position:fixed; bottom:0; left:0; height:3px; background:var(--terracotta); transition:width .35s ease; z-index:100; }
+.counter { position:fixed; bottom:14px; right:20px; font-size:11px; font-weight:500; letter-spacing:.12em; color:var(--mid); z-index:100; }
+.nav { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:100; }
+.nav button { background:rgba(253,252,249,.8); border:1px solid var(--border); width:32px; height:32px; border-radius:50%; cursor:pointer; color:var(--mid); font-size:14px; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+.nav button:hover { background:var(--terracotta); color:white; border-color:var(--terracotta); }
+.slide-header { display:flex; align-items:center; justify-content:space-between; padding:18px 40px 14px; background:var(--white); border-bottom:1px solid var(--border); flex-shrink:0; }
+.slide-tag { font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--mid); margin-bottom:3px; }
+.slide-h1 { font-family:var(--serif); font-size:23px; font-weight:700; color:var(--ink); line-height:1.2; }
+.slide-number-bg { font-family:var(--serif); font-size:52px; font-weight:700; color:var(--border); line-height:1; user-select:none; }
+.bloque-band { height:4px; flex-shrink:0; }
+.b1 { background:var(--terracotta); } .b2 { background:var(--moss); } .b3 { background:var(--slate); } .b4 { background:var(--ochre); }
+/* Portada */
+.slide-portada { background:var(--white); justify-content:center; padding:60px; }
+.portada-rule-top { position:absolute; top:0; left:0; right:0; height:5px; background:var(--terracotta); }
+.portada-session-tag { font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--terracotta); margin-bottom:20px; }
+.portada-title { font-family:var(--serif); font-size:42px; font-weight:700; color:var(--ink); line-height:1.16; max-width:720px; margin-bottom:8px; }
+.portada-subtitle { font-family:var(--serif); font-size:22px; font-weight:400; color:var(--mid); margin-bottom:36px; }
+.portada-divider { width:48px; height:2px; background:var(--ochre); margin-bottom:24px; }
+.portada-meta { display:flex; flex-direction:column; gap:4px; }
+.portada-meta-line { font-size:13px; color:var(--mid); }
+.portada-deco { position:absolute; right:60px; top:50%; transform:translateY(-50%); font-family:var(--serif); font-size:200px; font-weight:700; color:var(--border); line-height:1; opacity:.52; user-select:none; }
+/* Apertura */
+.slide-apertura { justify-content:center; align-items:center; padding:60px; }
+.apertura-label { font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--terracotta); margin-bottom:24px; }
+.apertura-pregunta { font-family:var(--serif); font-size:34px; font-weight:600; color:var(--ink); text-align:center; line-height:1.42; max-width:760px; margin-bottom:32px; }
+.apertura-rule { width:40px; height:2px; background:var(--ochre); margin:0 auto 24px; }
+.apertura-instruction { font-size:14px; color:var(--mid); text-align:center; }
+/* Agenda */
+.agenda-body { flex:1; padding:32px 40px; display:flex; flex-direction:column; gap:12px; justify-content:center; }
+.agenda-item { display:flex; align-items:flex-start; gap:20px; padding:14px 20px; background:var(--white); border-left:3px solid var(--border); }
+.agenda-tiempo { font-size:11px; font-weight:700; letter-spacing:.1em; color:var(--mid); min-width:54px; margin-top:2px; }
+.agenda-titulo { font-family:var(--serif); font-size:17px; font-weight:700; color:var(--ink); margin-bottom:2px; }
+.agenda-desc { font-size:13px; color:var(--mid); line-height:1.35; }
+/* Concept / split */
+.body { flex:1; padding:30px 40px; }
+.two-col { flex:1; padding:30px 40px; display:flex; gap:30px; align-items:stretch; }
+.left-main { flex:1.1; display:flex; flex-direction:column; justify-content:center; }
+.right-stack { width:255px; display:flex; flex-direction:column; gap:10px; justify-content:center; }
+.label { font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:var(--terracotta); margin-bottom:12px; }
+.big-text { font-family:var(--serif); font-size:20px; color:var(--ink-soft); line-height:1.62; }
+.big-quote { font-family:var(--serif); font-size:28px; font-weight:600; color:var(--ink); line-height:1.42; max-width:720px; }
+.note { margin-top:18px; font-size:14px; color:var(--mid); line-height:1.55; max-width:720px; }
+.mini-card { background:var(--white); border-top:2px solid var(--ochre); padding:12px 14px; }
+.mini-card .num { font-size:9px; font-weight:800; letter-spacing:.14em; color:var(--ochre); text-transform:uppercase; margin-bottom:4px; }
+.mini-card .txt { font-size:13px; color:var(--ink-soft); line-height:1.35; }
+/* Ideas */
+.ideas-body { flex:1; padding:28px 40px; display:flex; flex-direction:column; gap:12px; justify-content:center; }
+.idea-item { display:flex; gap:18px; align-items:flex-start; padding:14px 18px; background:var(--white); }
+.idea-num { font-family:var(--serif); font-size:31px; font-weight:700; color:var(--border); line-height:1; min-width:34px; }
+.idea-titulo { font-family:var(--serif); font-size:16px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+.idea-desc { font-size:13.5px; color:var(--ink-soft); line-height:1.5; }
+/* Case */
+.case-body { flex:1; padding:26px 40px 32px; display:flex; gap:26px; }
+.case-main { flex:1; display:flex; flex-direction:column; justify-content:center; }
+.case-kicker { font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--terracotta); margin-bottom:10px; }
+.case-title { font-family:var(--serif); font-size:24px; font-weight:700; color:var(--ink); margin-bottom:10px; }
+.case-desc { font-size:14px; color:var(--ink-soft); line-height:1.6; margin-bottom:14px; }
+.case-lesson { padding:14px 16px; background:var(--white); border-left:3px solid var(--terracotta); font-size:14px; color:var(--ink); line-height:1.48; }
+.case-side { width:240px; display:flex; flex-direction:column; gap:10px; justify-content:center; }
+.case-dato { background:var(--white); padding:12px 13px; border-top:2px solid var(--border); }
+.case-dato-label { font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mid); margin-bottom:4px; }
+.case-dato-text { font-size:12.5px; color:var(--ink-soft); line-height:1.42; }
+/* Tables */
+.table-body { flex:1; padding:28px 40px 34px; display:flex; align-items:center; }
+table { width:100%; border-collapse:collapse; background:var(--white); font-size:13px; color:var(--ink-soft); }
+th { background:var(--ink); color:var(--white); text-align:left; padding:10px 12px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+td { padding:11px 12px; border-bottom:1px solid var(--border); vertical-align:top; line-height:1.42; }
+tr:last-child td { border-bottom:none; }
+/* Exercise */
+.ejercicio-body { flex:1; padding:30px 40px; display:flex; flex-direction:column; justify-content:center; gap:16px; }
+.ejercicio-box { padding:22px 26px; background:var(--white); border-left:4px solid var(--moss); }
+.ejercicio-label { font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:var(--moss); margin-bottom:10px; }
+.ejercicio-texto { font-family:var(--serif); font-size:21px; font-weight:600; color:var(--ink); line-height:1.45; }
+.template-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.template-card { background:var(--white); padding:12px 14px; border-top:2px solid var(--border); min-height:72px; }
+.template-title { font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--terracotta); margin-bottom:4px; }
+.template-text { font-size:13px; color:var(--ink-soft); line-height:1.35; }
+/* Tarea */
+.tarea-body { flex:1; padding:28px 40px; display:flex; gap:28px; }
+.tarea-left { flex:1; display:flex; flex-direction:column; gap:9px; justify-content:center; }
+.tarea-intro { font-size:14px; color:var(--ink-soft); line-height:1.52; margin-bottom:4px; }
+.tarea-punto { display:flex; gap:12px; padding:9px 13px; background:var(--white); }
+.tarea-num { font-size:11px; font-weight:800; color:var(--terracotta); min-width:18px; }
+.tarea-text { font-size:13px; color:var(--ink-soft); line-height:1.38; }
+.tarea-right { width:210px; display:flex; flex-direction:column; gap:10px; justify-content:center; }
+.tarea-meta { padding:13px 15px; background:var(--white); border-top:2px solid var(--terracotta); }
+.tarea-meta-label { font-size:9px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; color:var(--mid); margin-bottom:4px; }
+.tarea-meta-text { font-size:13px; font-weight:700; color:var(--ink-soft); }
+/* cierre */
+.slide-cierre { justify-content:center; align-items:center; padding:60px; background:var(--white); }
+.cierre-rule-bottom { position:absolute; bottom:0; left:0; right:0; height:5px; background:var(--terracotta); }
+.cierre-label { font-size:10px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; color:var(--terracotta); margin-bottom:20px; }
+.cierre-pregunta { font-family:var(--serif); font-size:30px; font-weight:600; color:var(--ink); text-align:center; line-height:1.48; max-width:690px; margin-bottom:28px; }
+.cierre-rule { width:40px; height:2px; background:var(--ochre); margin:0 auto 24px; }
+.cierre-next-label { font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:var(--mid); margin-bottom:6px; text-align:center; }
+.cierre-next-text { font-family:var(--serif); font-size:16px; color:var(--ink-soft); text-align:center; margin-bottom:24px; max-width:600px; }
+.cierre-instructor { font-size:12px; color:var(--mid); letter-spacing:.1em; }
+.cierre-deco { position:absolute; right:60px; top:50%; transform:translateY(-50%); font-family:var(--serif); font-size:200px; font-weight:700; color:var(--border); line-height:1; opacity:.4; user-select:none; }
+
+
+/* ══════════════════════════════════════
+   AJUSTE DE LEGIBILIDAD · PROYECCIÓN
+   Tipografía más grande sin depender del zoom del navegador.
+   Las diapositivas conceptuales siguen siendo breves y los casos
+   conservan suficiente texto para acompañar la explicación oral.
+══════════════════════════════════════ */
+.slide-header { padding:20px 44px 16px; }
+.slide-tag { font-size:12px; }
+.slide-h1 { font-size:29px; line-height:1.16; }
+.slide-number-bg { font-size:58px; }
+
+.counter { font-size:13px; bottom:16px; right:22px; }
+.nav button { width:38px; height:38px; font-size:18px; }
+
+.portada-session-tag { font-size:13px; }
+.portada-title { font-size:50px; max-width:760px; }
+.portada-subtitle { font-size:27px; max-width:780px; line-height:1.25; }
+.portada-meta-line { font-size:16px; }
+
+.apertura-label { font-size:12px; }
+.apertura-pregunta { font-size:40px; max-width:900px; line-height:1.32; }
+.apertura-instruction { font-size:17px; }
+
+.agenda-body { padding:28px 44px 42px; gap:13px; }
+.agenda-item { padding:15px 20px; gap:22px; }
+.agenda-tiempo { font-size:13px; min-width:62px; }
+.agenda-titulo { font-size:20px; }
+.agenda-desc { font-size:16px; line-height:1.4; }
+
+.body { padding:30px 44px 42px; }
+.two-col { padding:30px 44px 42px; gap:34px; }
+.right-stack { width:290px; gap:12px; }
+.label { font-size:12px; }
+.big-text { font-size:25px; line-height:1.52; }
+.big-quote { font-size:34px; }
+.note { font-size:17px; line-height:1.5; }
+.mini-card { padding:14px 16px; }
+.mini-card .num { font-size:11px; }
+.mini-card .txt { font-size:16px; line-height:1.38; }
+
+.ideas-body { padding:28px 44px 42px; gap:14px; }
+.idea-item { gap:20px; padding:17px 20px; }
+.idea-num { font-size:36px; min-width:40px; }
+.idea-titulo { font-size:20px; margin-bottom:5px; }
+.idea-desc { font-size:17px; line-height:1.48; }
+
+.case-body { padding:28px 44px 42px; gap:30px; }
+.case-kicker { font-size:12px; }
+.case-title { font-size:30px; line-height:1.2; }
+.case-desc { font-size:17px; line-height:1.52; margin-bottom:16px; }
+.case-lesson { padding:16px 18px; font-size:17px; line-height:1.48; }
+.case-side { width:270px; gap:12px; }
+.case-dato { padding:14px 15px; }
+.case-dato-label { font-size:11px; }
+.case-dato-text { font-size:15.5px; line-height:1.4; }
+
+.table-body { padding:28px 44px 46px; }
+table { font-size:16px; }
+th { padding:12px 14px; font-size:13px; }
+td { padding:13px 14px; line-height:1.42; }
+
+.ejercicio-body { padding:28px 44px 44px; gap:18px; }
+.ejercicio-box { padding:22px 26px; }
+.ejercicio-label { font-size:12px; }
+.ejercicio-texto { font-size:25px; line-height:1.4; }
+.template-grid { gap:12px; }
+.template-card { padding:14px 16px; min-height:84px; }
+.template-title { font-size:12px; }
+.template-text { font-size:16px; line-height:1.35; }
+
+.tarea-body { padding:28px 44px 44px; gap:30px; }
+.tarea-left { gap:10px; }
+.tarea-intro { font-size:17px; line-height:1.48; }
+.tarea-punto { padding:11px 14px; }
+.tarea-num { font-size:14px; min-width:20px; }
+.tarea-text { font-size:16px; line-height:1.4; }
+.tarea-right { width:230px; }
+.tarea-meta { padding:15px 16px; }
+.tarea-meta-label { font-size:11px; }
+.tarea-meta-text { font-size:16px; }
+
+.cierre-label { font-size:12px; }
+.cierre-pregunta { font-size:36px; max-width:820px; line-height:1.4; }
+.cierre-next-label { font-size:12px; }
+.cierre-next-text { font-size:20px; max-width:720px; }
+.cierre-instructor { font-size:14px; }
+
+/* Pantallas con poca altura: conserva legibilidad y evita cortes. */
+@media (max-height: 760px) {
+  .slide-header { padding:14px 36px 11px; }
+  .slide-h1 { font-size:25px; }
+  .slide-number-bg { font-size:48px; }
+  .agenda-body, .ideas-body, .table-body, .case-body, .two-col, .ejercicio-body, .tarea-body { padding-top:20px; padding-bottom:34px; }
+  .big-text { font-size:21px; }
+  .note, .idea-desc, .case-desc, .case-lesson, .tarea-intro { font-size:15.5px; }
+  .mini-card .txt, .tarea-text, .template-text { font-size:14.5px; }
+  table { font-size:14.5px; }
+  th { font-size:11.5px; padding:9px 11px; }
+  td { padding:9px 11px; }
+  .case-title { font-size:26px; }
+  .case-dato-text { font-size:14px; }
+  .idea-item { padding:12px 16px; }
+  .ejercicio-texto { font-size:22px; }
+}
+
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 Portada -->
+<div class="slide slide-portada active">
+  <div class="portada-rule-top"></div>
+  <div class="portada-session-tag">Marketing Cultural · Explayarte · Sesión 7</div>
+  <div class="portada-title">Estrategias de marketing online</div>
+  <div class="portada-subtitle">mercado, audiencias, oferta, ingresos y comunicación</div>
+  <div class="portada-divider"></div>
+  <div class="portada-meta">
+    <div class="portada-meta-line">Licenciatura en Producción e Industria de la Música</div>
+    <div class="portada-meta-line">Noveno Cuatrimestre · Ed Turner</div>
+  </div>
+  <div class="portada-deco">7</div>
+</div>
+
+<!-- 2 Apertura -->
+<div class="slide slide-apertura">
+  <div class="apertura-label">Para arrancar</div>
+  <div class="apertura-pregunta">Si tuvieran que lanzar un festival cultural desde cero, ¿qué decidirían primero: el público, la oferta, los canales o el precio?</div>
+  <div class="apertura-rule"></div>
+  <div class="apertura-instruction">Escribe tu respuesta en el chat de Meet</div>
+</div>
+
+<!-- 3 Agenda -->
+<div class="slide">
+  <div class="slide-header"><div><div class="slide-tag">Sesión 7</div><div class="slide-h1">Lo que vamos a ver hoy</div></div><div class="slide-number-bg">7</div></div>
+  <div class="agenda-body">
+    <div class="agenda-item" style="border-color:var(--terracotta)"><div class="agenda-tiempo">5 min</div><div><div class="agenda-titulo">Apertura</div><div class="agenda-desc">Pregunta de arranque + conexión con sesiones anteriores</div></div></div>
+    <div class="agenda-item" style="border-color:var(--ochre)"><div class="agenda-tiempo">15 min</div><div><div class="agenda-titulo">Bloque 1 — Mercado y selección de audiencias</div><div class="agenda-desc">Dónde competir, a quién priorizar y por qué no todos los públicos valen lo mismo estratégicamente.</div></div></div>
+    <div class="agenda-item" style="border-color:var(--moss)"><div class="agenda-tiempo">15 min</div><div><div class="agenda-titulo">Bloque 2 — Oferta y modelo de ingresos</div><div class="agenda-desc">Qué se ofrece realmente y cómo se puede capturar valor económico sin traicionar el proyecto cultural.</div></div></div>
+    <div class="agenda-item" style="border-color:var(--slate)"><div class="agenda-tiempo">12 min</div><div><div class="agenda-titulo">Bloque 3 — Estrategia de comunicación</div><div class="agenda-desc">Mensaje, canales, contenido e indicadores básicos.</div></div></div>
+    <div class="agenda-item" style="border-color:var(--mid)"><div class="agenda-tiempo">8 min</div><div><div class="agenda-titulo">Ejercicio + tarea</div><div class="agenda-desc">Mini estrategia online para un festival cultural.</div></div></div>
+  </div>
+</div>
+
+<!-- 4 Concepto central -->
+<div class="slide">
+  <div class="bloque-band b1"></div>
+  <div class="slide-header"><div><div class="slide-tag">Concepto central</div><div class="slide-h1">Una estrategia es un sistema de decisiones</div></div><div class="slide-number-bg">4</div></div>
+  <div class="two-col">
+    <div class="left-main">
+      <div class="label">Punto de partida</div>
+      <div class="big-text">Una estrategia online no es una lista de publicaciones, plataformas o herramientas. Es una forma de ordenar decisiones: <strong>dónde competir, a quién hablarle, qué ofrecer, cómo generar valor y cómo comunicarlo</strong>.</div>
+      <div class="note">Después de revisar ecosistemas digitales y herramientas, ahora toca conectar todo en una lógica completa: mercado, audiencias, oferta, ingresos y comunicación.</div>
+    </div>
+    <div class="right-stack">
+      <div class="mini-card"><div class="num">Decisión 1</div><div class="txt">¿En qué mercado cultural vamos a jugar?</div></div>
+      <div class="mini-card"><div class="num">Decisión 2</div><div class="txt">¿Qué audiencia será prioritaria?</div></div>
+      <div class="mini-card"><div class="num">Decisión 3</div><div class="txt">¿Qué valor vamos a ofrecer?</div></div>
+      <div class="mini-card"><div class="num">Decisión 4</div><div class="txt">¿Cómo lo vamos a comunicar y medir?</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 Mercado -->
+<div class="slide">
+  <div class="bloque-band b1"></div>
+  <div class="slide-header"><div><div class="slide-tag">Bloque 1 · Mercado</div><div class="slide-h1">El mercado no siempre es obvio</div></div><div class="slide-number-bg">5</div></div>
+  <div class="ideas-body">
+    <div class="idea-item"><div class="idea-num">1</div><div><div class="idea-titulo">No compites solo contra proyectos parecidos</div><div class="idea-desc">Un festival cultural no compite únicamente contra otros festivales. Compite por tiempo, atención, dinero, transporte, energía y ganas de salir.</div></div></div>
+    <div class="idea-item"><div class="idea-num">2</div><div><div class="idea-titulo">El mercado se define por la necesidad que atiendes</div><div class="idea-desc">Puedes estar en el mercado del entretenimiento, la formación, el turismo cultural, la comunidad local, la vida nocturna o la experiencia familiar.</div></div></div>
+    <div class="idea-item"><div class="idea-num">3</div><div><div class="idea-titulo">Elegir mercado también implica elegir contra quién te comparan</div><div class="idea-desc">Si comunicas como festival masivo, el público te comparará con festivales masivos. Si comunicas como experiencia cultural de barrio, te evaluará con otros criterios.</div></div></div>
+  </div>
+</div>
+
+<!-- 6 Audiencias -->
+<div class="slide">
+  <div class="bloque-band b1"></div>
+  <div class="slide-header"><div><div class="slide-tag">Bloque 1 · Audiencias</div><div class="slide-h1">No todos los públicos tienen el mismo valor estratégico</div></div><div class="slide-number-bg">6</div></div>
+  <div class="table-body">
+    <table>
+      <thead><tr><th>Tipo de público</th><th>Qué aporta</th><th>Riesgo si se ignora</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Audiencia prioritaria</strong></td><td>Es el público al que el proyecto decide servir primero. Debe guiar oferta, mensaje y canales.</td><td>La estrategia se vuelve genérica y nadie siente que el proyecto le habla directamente.</td></tr>
+        <tr><td><strong>Audiencia secundaria</strong></td><td>Puede participar y sumar volumen, pero no necesariamente define la estrategia central.</td><td>Puede distraer si se intenta complacerla antes de consolidar el público principal.</td></tr>
+        <tr><td><strong>Aliados e industria</strong></td><td>Medios, instituciones, patrocinadores, artistas, curadores, programadores y posibles financiadores.</td><td>El proyecto puede tener público, pero no red de crecimiento ni legitimidad.</td></tr>
+        <tr><td><strong>Comunidad activa</strong></td><td>Recomienda, comparte, defiende, regresa y ayuda a sostener la conversación.</td><td>El proyecto depende siempre de campañas nuevas y no construye relación.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 7 Caso Cervantino -->
+<div class="slide">
+  <div class="bloque-band b1"></div>
+  <div class="slide-header"><div><div class="slide-tag">Caso · Mercado y audiencias</div><div class="slide-h1">Festival Internacional Cervantino</div></div><div class="slide-number-bg">7</div></div>
+  <div class="case-body">
+    <div class="case-main">
+      <div class="case-kicker">Lectura estratégica</div>
+      <div class="case-title">Un festival cultural no atiende a un solo público</div>
+      <div class="case-desc">El Cervantino reúne música, danza, teatro, ópera, exposiciones, cine y actividades de conversación cultural. Esa amplitud obliga a pensar en audiencias distintas: visitantes locales, turistas culturales, públicos especializados, familias, medios, instituciones, artistas, patrocinadores y aliados internacionales.</div>
+      <div class="case-desc">Su estrategia no puede depender de una sola audiencia ni de una sola promesa. Necesita articular prestigio, diversidad, ciudad sede, programación, turismo, diplomacia cultural y experiencia pública.</div>
+      <div class="case-lesson"><strong>Lección:</strong> mientras más amplio es el proyecto, más importante se vuelve priorizar audiencias por momento, necesidad y función estratégica.</div>
+    </div>
+    <div class="case-side">
+      <div class="case-dato"><div class="case-dato-label">Mercado</div><div class="case-dato-text">Artes escénicas, turismo cultural, patrimonio, diplomacia cultural y entretenimiento.</div></div>
+      <div class="case-dato"><div class="case-dato-label">Audiencias</div><div class="case-dato-text">Público local, visitantes nacionales, prensa, industria cultural, instituciones y aliados.</div></div>
+      <div class="case-dato"><div class="case-dato-label">Reto</div><div class="case-dato-text">Comunicar una oferta amplia sin volverla confusa.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 8 Oferta -->
+<div class="slide">
+  <div class="bloque-band b2"></div>
+  <div class="slide-header"><div><div class="slide-tag">Bloque 2 · Oferta</div><div class="slide-h1">¿Qué ofrece realmente un proyecto cultural?</div></div><div class="slide-number-bg">8</div></div>
+  <div class="two-col">
+    <div class="left-main">
+      <div class="label">Más allá del producto</div>
+      <div class="big-text">Un proyecto cultural no ofrece únicamente un boleto, una función, una exposición o una película. Ofrece una combinación de <strong>experiencia, significado, acceso, pertenencia, aprendizaje, memoria y reputación</strong>.</div>
+      <div class="note">Por eso la oferta no se diseña solo pensando en “qué vamos a presentar”, sino en qué valor percibe cada audiencia y qué barreras necesita resolver.</div>
+    </div>
+    <div class="right-stack">
+      <div class="mini-card"><div class="num">Producto base</div><div class="txt">La programación o experiencia principal.</div></div>
+      <div class="mini-card"><div class="num">Complementos</div><div class="txt">Talleres, charlas, guías, archivo, actividades paralelas.</div></div>
+      <div class="mini-card"><div class="num">Facilitadores</div><div class="txt">Horarios, accesibilidad, rutas, precios, información clara.</div></div>
+      <div class="mini-card"><div class="num">Valor simbólico</div><div class="txt">Identidad, prestigio, pertenencia o descubrimiento.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 9 Marketing Mix -->
+<div class="slide">
+  <div class="bloque-band b2"></div>
+  <div class="slide-header"><div><div class="slide-tag">Bloque 2 · Marketing mix</div><div class="slide-h1">Las 4P aplicadas a cultura</div></div><div class="slide-number-bg">9</div></div>
+  <div class="table-body">
+    <table>
+      <thead><tr><th>Elemento</th><th>Pregunta estratégica</th><th>En proyectos culturales</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Producto</strong></td><td>¿Qué experiencia o valor estamos ofreciendo?</td><td>Programación, curaduría, actividades, identidad, archivo, encuentro y aprendizaje.</td></tr>
+        <tr><td><strong>Precio</strong></td><td>¿Qué costo económico y simbólico asume el público?</td><td>Boleto, traslado, tiempo, esfuerzo, accesibilidad y percepción de valor.</td></tr>
+        <tr><td><strong>Plaza</strong></td><td>¿Dónde y cómo ocurre el acceso?</td><td>Recinto, ciudad, transmisión, plataforma, taquilla, sitio web, comunidad o espacio público.</td></tr>
+        <tr><td><strong>Promoción</strong></td><td>¿Cómo damos a conocer y volvemos relevante la oferta?</td><td>Contenido, prensa, redes, email, alianzas, publicidad, voceros y comunidad.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 10 ingresos -->
+<div class="slide">
+  <div class="bloque-band b2"></div>
+  <div class="slide-header"><div><div class="slide-tag">Bloque 2 · Ingresos</div><div class="slide-h1">Ingresos no significa solamente vender boletos</div></div><div class="slide-number-bg">10</div></div>
+  <div class="ideas-body">
+    <div class="idea-item"><div class="idea-num">$</div><div><div class="idea-titulo">Fuentes directas</div><div class="idea-desc">Boletos, talleres, membresías, cursos, visitas guiadas, mercancía, paquetes especiales o contenidos de paga.</div></div></div>
+    <div class="idea-item"><div class="idea-num">↔</div><div><div class="idea-titulo">Fuentes indirectas</div><div class="idea-desc">Patrocinios, alianzas, fondos, apoyos institucionales, donativos, colaboraciones, convenios y beneficios en especie.</div></div></div>
+    <div class="idea-item"><div class="idea-num">∞</div><div><div class="idea-titulo">Valor que no siempre se mide en dinero inmediato</div><div class="idea-desc">Formación de públicos, reputación, cobertura, legitimidad, comunidad, archivo cultural y relaciones estratégicas.</div></div></div>
+  </div>
+</div>
+
+<!-- 11 Caso Ambulante -->
+<div class="slide">
+  <div class="bloque-band b2"></div>
+  <div class="slide-header"><div><div class="slide-tag">Caso · Oferta e ingresos</div><div class="slide-h1">Ambulante</div></div><div class="slide-number-bg">11</div></div>
+  <div class="case-body">
+    <div class="case-main">
+      <div class="case-kicker">Lectura estratégica</div>
+      <div class="case-title">Una oferta que combina exhibición, formación y acción colectiva</div>
+      <div class="case-desc">Ambulante no se entiende solo como una gira de documentales. Su propuesta articula exhibiciones, formación, circulación de cine documental, conversación pública, trabajo colaborativo y relación con comunidades en distintos territorios.</div>
+      <div class="case-desc">Eso permite pensar en un modelo donde el valor no está únicamente en vender acceso a una función, sino en activar encuentros, programas, alianzas y participación alrededor del documental.</div>
+      <div class="case-lesson"><strong>Lección:</strong> una oferta cultural puede tener varias capas de valor: la experiencia central, la formación, la conversación y la comunidad que se construye alrededor.</div>
+    </div>
+    <div class="case-side">
+      <div class="case-dato"><div class="case-dato-label">Oferta central</div><div class="case-dato-text">Cine documental, exhibición itinerante y programación curada.</div></div>
+      <div class="case-dato"><div class="case-dato-label">Oferta extendida</div><div class="case-dato-text">Capacitación, publicaciones, conversaciones, programas y alianzas.</div></div>
+      <div class="case-dato"><div class="case-dato-label">Valor</div><div class="case-dato-text">Encuentro, reflexión, acceso, participación y acción colectiva.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 12 comunicación -->
+<div class="slide">
+  <div class="bloque-band b3"></div>
+  <div class="slide-header"><div><div class="slide-tag">Bloque 3 · Comunicación</div><div class="slide-h1">La estrategia se convierte en mensaje</div></div><div class="slide-number-bg">12</div></div>
+  <div class="two-col">
+    <div class="left-main">
+      <div class="label">No todos necesitan escuchar lo mismo</div>
+      <div class="big-text">Una buena estrategia de comunicación traduce la propuesta de valor según la audiencia. El mismo proyecto puede hablar de <strong>prestigio</strong> a medios, <strong>experiencia</strong> al público general, <strong>impacto</strong> a patrocinadores y <strong>convocatoria</strong> a artistas o comunidades.</div>
+      <div class="note">El error común es intentar resumir todo en un solo mensaje para todos. La estrategia ordena qué decir, a quién, dónde y en qué momento.</div>
+    </div>
+    <div class="right-stack">
+      <div class="mini-card"><div class="num">Mensaje</div><div class="txt">Qué queremos que entienda o sienta la audiencia.</div></div>
+      <div class="mini-card"><div class="num">Canal</div><div class="txt">Dónde es más probable que esa audiencia actúe.</div></div>
+      <div class="mini-card"><div class="num">Contenido</div><div class="txt">Qué formato ayuda a expresar mejor el mensaje.</div></div>
+      <div class="mini-card"><div class="num">Acción</div><div class="txt">Qué queremos que haga después.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 13 indicadores -->
+<div class="slide">
+  <div class="bloque-band b3"></div>
+  <div class="slide-header"><div><div class="slide-tag">Bloque 3 · Medición</div><div class="slide-h1">Lo que mides depende de lo que quieres lograr</div></div><div class="slide-number-bg">13</div></div>
+  <div class="table-body">
+    <table>
+      <thead><tr><th>Objetivo</th><th>Indicadores posibles</th><th>Cuidado con...</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Visibilidad</strong></td><td>Alcance, impresiones, menciones, tráfico nuevo.</td><td>Confundir ser visto con ser recordado o entendido.</td></tr>
+        <tr><td><strong>Interés</strong></td><td>Guardados, clics, tiempo en página, respuestas, consultas.</td><td>Medir solo likes cuando lo importante era intención.</td></tr>
+        <tr><td><strong>Conversión</strong></td><td>Registros, boletos, descargas, reservas, inscripciones.</td><td>Esperar venta si la audiencia todavía no tiene información suficiente.</td></tr>
+        <tr><td><strong>Vinculación</strong></td><td>Repetición, comunidad, UGC, recomendaciones, asistencia recurrente.</td><td>Pensar que la relación termina cuando acaba el evento.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 14 Caso chopo -->
+<div class="slide">
+  <div class="bloque-band b3"></div>
+  <div class="slide-header"><div><div class="slide-tag">Caso · Comunicación y posicionamiento</div><div class="slide-h1">Museo Universitario del Chopo</div></div><div class="slide-number-bg">14</div></div>
+  <div class="case-body">
+    <div class="case-main">
+      <div class="case-kicker">Lectura estratégica</div>
+      <div class="case-title">Cuando el posicionamiento guía la comunicación</div>
+      <div class="case-desc">El Chopo permite pensar en una institución cultural con una identidad distinta a la del museo tradicional. Su comunicación puede apoyarse en ideas como cultura contemporánea, disidencia, comunidad universitaria, experimentación, música, artes visuales y pensamiento crítico.</div>
+      <div class="case-desc">Eso no significa hablarle solo a un nicho cerrado. Significa que la institución necesita reconocer qué la hace diferente y convertir esa diferencia en mensaje, programación, tono y selección de canales.</div>
+      <div class="case-lesson"><strong>Lección:</strong> cuando un proyecto tiene una identidad clara, la comunicación no parte de cero: traduce esa identidad para cada audiencia.</div>
+    </div>
+    <div class="case-side">
+      <div class="case-dato"><div class="case-dato-label">Diferenciador</div><div class="case-dato-text">Cultura contemporánea, alternativa, universitaria y experimental.</div></div>
+      <div class="case-dato"><div class="case-dato-label">Audiencias</div><div class="case-dato-text">Estudiantes, artistas, públicos jóvenes, comunidad cultural y visitantes curiosos.</div></div>
+      <div class="case-dato"><div class="case-dato-label">Comunicación</div><div class="case-dato-text">Debe sostener una identidad reconocible sin cerrar la puerta a nuevos públicos.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 15 ejercicio -->
+<div class="slide">
+  <div class="bloque-band b4"></div>
+  <div class="slide-header"><div><div class="slide-tag">Ejercicio individual</div><div class="slide-h1">Construye la estrategia de un festival cultural</div></div><div class="slide-number-bg">15</div></div>
+  <div class="ejercicio-body">
+    <div class="ejercicio-box"><div class="ejercicio-label">Instrucción</div><div class="ejercicio-texto">Elige un festival cultural real o ficticio y toma seis decisiones estratégicas. No se trata de llenar espacios: se trata de que las decisiones tengan coherencia entre sí.</div></div>
+    <div class="template-grid">
+      <div class="template-card"><div class="template-title">1 · Mercado</div><div class="template-text">¿En qué mercado compite realmente?</div></div>
+      <div class="template-card"><div class="template-title">2 · Audiencia</div><div class="template-text">¿Quién será el público prioritario?</div></div>
+      <div class="template-card"><div class="template-title">3 · Oferta</div><div class="template-text">¿Qué valor concreto le ofrece?</div></div>
+      <div class="template-card"><div class="template-title">4 · Ingresos</div><div class="template-text">¿Cómo podría capturar valor?</div></div>
+      <div class="template-card"><div class="template-title">5 · Mensaje</div><div class="template-text">¿Qué idea principal comunicaría?</div></div>
+      <div class="template-card"><div class="template-title">6 · Canales</div><div class="template-text">¿Qué canales usaría y para qué?</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 16 tarea -->
+<div class="slide">
+  <div class="bloque-band b4"></div>
+  <div class="slide-header"><div><div class="slide-tag">Tarea</div><div class="slide-h1">Mini estrategia de marketing online</div></div><div class="slide-number-bg">16</div></div>
+  <div class="tarea-body">
+    <div class="tarea-left">
+      <div class="tarea-intro">Elige un proyecto cultural real o ficticio y desarrolla una mini estrategia online. Puede ser un festival, museo, feria, centro cultural, proyecto editorial, musical o escénico.</div>
+      <div class="tarea-punto"><div class="tarea-num">1</div><div class="tarea-text">Describe el proyecto y el mercado en el que compite.</div></div>
+      <div class="tarea-punto"><div class="tarea-num">2</div><div class="tarea-text">Define una audiencia prioritaria y justifica por qué la eliges.</div></div>
+      <div class="tarea-punto"><div class="tarea-num">3</div><div class="tarea-text">Explica la propuesta de valor y la oferta principal.</div></div>
+      <div class="tarea-punto"><div class="tarea-num">4</div><div class="tarea-text">Propón un modelo básico de ingresos o captura de valor.</div></div>
+      <div class="tarea-punto"><div class="tarea-num">5</div><div class="tarea-text">Define mensaje, canales e indicadores básicos.</div></div>
+    </div>
+    <div class="tarea-right">
+      <div class="tarea-meta"><div class="tarea-meta-label">Formato</div><div class="tarea-meta-text">Word o PDF</div></div>
+      <div class="tarea-meta"><div class="tarea-meta-label">Extensión</div><div class="tarea-meta-text">1 a 2 cuartillas</div></div>
+      <div class="tarea-meta"><div class="tarea-meta-label">Entrega</div><div class="tarea-meta-text">Google Classroom</div></div>
+      <div class="tarea-meta"><div class="tarea-meta-label">Fecha</div><div class="tarea-meta-text">Antes de la siguiente sesión</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 17 cierre -->
+<div class="slide slide-cierre">
+  <div class="cierre-label">Para cerrar</div>
+  <div class="cierre-pregunta">¿Qué pasa cuando una estrategia empieza por “qué vamos a publicar” en lugar de empezar por “qué decisión queremos tomar”?</div>
+  <div class="cierre-rule"></div>
+  <div class="cierre-next-label">Siguiente sesión</div>
+  <div class="cierre-next-text">Cultura, nuevos medios, medios sociales y comunicación estratégica de productos culturales.</div>
+  <div class="cierre-instructor">Ed Turner · Marketing Cultural</div>
+  <div class="cierre-rule-bottom"></div>
+  <div class="cierre-deco">7</div>
+</div>
+
+</div>
+<div class="progress-bar" id="progress"></div>
+<div class="counter" id="counter">1 / 17</div>
+<div class="nav"><button onclick="prevSlide()">‹</button><button onclick="nextSlide()">›</button></div>
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+function showSlide(index){
+  if(index < 0) index = 0;
+  if(index >= slides.length) index = slides.length - 1;
+  slides[current].classList.remove('active');
+  current = index;
+  slides[current].classList.add('active');
+  document.getElementById('counter').textContent = `${current+1} / ${slides.length}`;
+  document.getElementById('progress').style.width = `${((current+1)/slides.length)*100}%`;
+}
+function nextSlide(){ showSlide(current+1); }
+function prevSlide(){ showSlide(current-1); }
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') nextSlide();
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+});
+showSlide(0);
+</script>
+</body>
+</html>
